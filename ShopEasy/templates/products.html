@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Products - ShopEasy{% endblock %}
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col">
+    <form class="d-flex gap-2 flex-wrap" method="GET">
+      <input class="form-control" style="max-width:300px" name="search" placeholder="Search products..." value="{{ search }}">
+      <select class="form-select" style="max-width:160px" name="category">
+        <option value="">All Categories</option>
+        {% for c in categories %}
+        <option value="{{ c }}" {% if c==selected_category %}selected{% endif %}>{{ c }}</option>
+        {% endfor %}
+      </select>
+      <select class="form-select" style="max-width:160px" name="sort">
+        <option value="name" {% if sort=='name' %}selected{% endif %}>Name A-Z</option>
+        <option value="price_asc" {% if sort=='price_asc' %}selected{% endif %}>Price: Low-High</option>
+        <option value="price_desc" {% if sort=='price_desc' %}selected{% endif %}>Price: High-Low</option>
+        <option value="rating" {% if sort=='rating' %}selected{% endif %}>Top Rated</option>
+      </select>
+      <button class="btn btn-primary">Filter</button>
+    </form>
+  </div>
+</div>
+{% if exec_time %}
+<div class="alert alert-info d-flex align-items-center gap-3 py-2 small">
+  <i class="fas fa-stopwatch"></i>
+  <span>Query executed in <strong>{{ exec_time }}s</strong> — {{ suggestions[0] if suggestions }}</span>
+</div>
+{% endif %}
+<div class="row g-4">
+  {% for p in products %}
+  <div class="col-sm-6 col-lg-3">
+    <div class="card h-100">
+      <img src="{{ p.image_url }}" class="card-img-top" alt="{{ p.name }}" style="height:180px;object-fit:cover">
+      <div class="card-body d-flex flex-column">
+        <span class="badge bg-secondary mb-1 align-self-start">{{ p.category }}</span>
+        <h6 class="card-title">{{ p.name }}</h6>
+        <p class="small text-muted">Stock: {{ p.stock_quantity }}</p>
+        <p class="fw-bold text-primary mt-auto mb-2">₹{{ "%.2f"|format(p.price) }}</p>
+        <div class="d-flex gap-2">
+          <a href="/product/{{ p.product_id }}" class="btn btn-outline-primary btn-sm flex-fill">Details</a>
+          <form action="/cart/add/{{ p.product_id }}" method="POST" class="flex-fill">
+            <input type="hidden" name="quantity" value="1">
+            <button class="btn btn-primary btn-sm w-100"><i class="fas fa-cart-plus"></i></button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="col-12 text-center text-muted py-5">No products found.</div>
+  {% endfor %}
+</div>
+{% endblock %}

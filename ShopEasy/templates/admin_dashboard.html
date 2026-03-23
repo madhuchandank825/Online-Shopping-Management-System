@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+{% block content %}
+<h2 class="mb-4"><i class="fas fa-tachometer-alt text-primary me-2"></i>Admin Dashboard</h2>
+
+<div class="row g-4 mb-4">
+  <div class="col-sm-3">
+    <div class="card text-center border-0 bg-primary text-white">
+      <div class="card-body"><i class="fas fa-users fa-2x mb-2"></i>
+        <h3>{{ total_customers }}</h3><p class="mb-0">Customers</p></div></div>
+  </div>
+  <div class="col-sm-3">
+    <div class="card text-center border-0 bg-success text-white">
+      <div class="card-body"><i class="fas fa-shopping-cart fa-2x mb-2"></i>
+        <h3>{{ total_orders }}</h3><p class="mb-0">Orders</p></div></div>
+  </div>
+  <div class="col-sm-3">
+    <div class="card text-center border-0 bg-warning text-dark">
+      <div class="card-body"><i class="fas fa-rupee-sign fa-2x mb-2"></i>
+        <h3>₹{{ "%.0f"|format(revenue) }}</h3><p class="mb-0">Revenue</p></div></div>
+  </div>
+  <div class="col-sm-3">
+    <div class="card text-center border-0 bg-danger text-white">
+      <div class="card-body"><i class="fas fa-box-open fa-2x mb-2"></i>
+        <h3>{{ out_of_stock }}</h3><p class="mb-0">Out of Stock</p></div></div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-md-7">
+    <div class="card">
+      <div class="card-header fw-bold">Monthly Revenue</div>
+      <div class="card-body"><canvas id="revenueChart" height="120"></canvas></div>
+    </div>
+  </div>
+  <div class="col-md-5">
+    <div class="card">
+      <div class="card-header fw-bold">Top 5 Products by Sales</div>
+      <div class="card-body"><canvas id="topProducts" height="200"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header fw-bold">Recent Orders</div>
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead class="table-dark">
+        <tr><th>#</th><th>Customer</th><th>Amount</th><th>Status</th><th>Date</th></tr>
+      </thead>
+      <tbody>
+        {% for o in recent_orders %}
+        <tr>
+          <td>#{{ o.order_id }}</td>
+          <td>{{ o.name }}</td>
+          <td>₹{{ "%.2f"|format(o.total_amount) }}</td>
+          <td>
+            <span class="badge bg-{% if o.status=='Delivered' %}success{% elif o.status=='Shipped' %}info{% elif o.status=='Processing' %}warning{% else %}secondary{% endif %}">
+              {{ o.status }}
+            </span>
+          </td>
+          <td>{{ o.order_date.strftime('%d %b %Y') if o.order_date }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const monthly = {{ monthly_data|safe }};
+const labels  = monthly.map(d => d.month).reverse();
+const values  = monthly.map(d => parseFloat(d.monthly_revenue)||0).reverse();
+
+new Chart(document.getElementById('revenueChart'), {
+  type: 'bar',
+  data: { labels, datasets: [{ label: 'Revenue (₹)', data: values,
+    backgroundColor: 'rgba(37,99,235,0.7)', borderRadius: 6 }] },
+  options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+});
+
+const topP = {{ top_products|tojson }};
+new Chart(document.getElementById('topProducts'), {
+  type: 'doughnut',
+  data: {
+    labels: topP.map(p => p.name.substring(0,20)),
+    datasets: [{ data: topP.map(p => p.total_sold),
+      backgroundColor: ['#2563eb','#10b981','#f59e0b','#ef4444','#8b5cf6'] }]
+  }
+});
+</script>
+{% endblock %}

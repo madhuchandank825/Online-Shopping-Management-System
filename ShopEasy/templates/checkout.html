@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Checkout{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-6">
+<div class="card"><div class="card-body p-4">
+<h4 class="mb-4"><i class="fas fa-credit-card me-2 text-primary"></i>Checkout</h4>
+<form method="POST">
+  <div class="mb-3"><label class="form-label">Shipping Address</label>
+  <textarea name="address" class="form-control" rows="3" required placeholder="Enter your delivery address"></textarea></div>
+  <div class="mb-3"><label class="form-label">Payment Method</label>
+  <select class="form-select"><option>Cash on Delivery</option><option>UPI</option><option>Credit/Debit Card</option></select></div>
+  <button type="submit" class="btn btn-success w-100 btn-lg">Place Order</button>
+</form>
+</div></div></div></div>
+{% endblock %}

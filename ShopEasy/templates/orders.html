@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}My Orders{% endblock %}
+{% block content %}
+<h3 class="mb-4"><i class="fas fa-box text-primary me-2"></i>My Orders</h3>
+{% if orders %}
+<div class="table-responsive">
+<table class="table table-hover">
+  <thead class="table-dark"><tr><th>Order #</th><th>Items</th><th>Total</th><th>Status</th><th>Date</th></tr></thead>
+  <tbody>
+    {% for o in orders %}
+    <tr>
+      <td>#{{ o.order_id }}</td>
+      <td>{{ o.item_count }} item(s)</td>
+      <td>₹{{ "%.2f"|format(o.total_amount) }}</td>
+      <td><span class="badge bg-{% if o.status=='Delivered' %}success{% elif o.status=='Shipped' %}info{% elif o.status=='Processing' %}warning{% else %}secondary{% endif %}">{{ o.status }}</span></td>
+      <td>{{ o.order_date.strftime('%d %b %Y') if o.order_date }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<div class="text-center py-5"><i class="fas fa-box-open fa-4x text-muted mb-3"></i>
+<h5 class="text-muted">No orders yet.</h5>
+<a href="/products" class="btn btn-primary mt-2">Start Shopping</a></div>
+{% endif %}
+{% endblock %}
